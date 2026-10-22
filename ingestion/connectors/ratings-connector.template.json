@@ -1,0 +1,14 @@
+{
+  "name": "ratings-connector",
+  "config": {
+    "connector.class": "TODO: classe du connecteur PostgreSQL de Debezium (voir la documentation de votre version)",
+    "plugin.name": "pgoutput",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "CHANGE_ME",
+    "database.password": "CHANGE_ME",
+    "database.dbname": "CHANGE_ME",
+    "topic.prefix": "CHANGE_ME",
+    "table.include.list": "public.ratings"
+  }
+}
