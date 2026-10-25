@@ -1,0 +1,143 @@
+name: bigdata-als
+
+services:
+  hdfs-init:
+    image: apache/hadoop:3.3.6
+    container_name: hdfs-init
+    user: root
+    entrypoint: ["bash", "-c"]
+    command: ["chown -R 1000:100 /vol/nn /vol/dn1 /vol/dn2"]
+    volumes:
+      - hdfs_nn:/vol/nn
+      - hdfs_dn1:/vol/dn1
+      - hdfs_dn2:/vol/dn2
+    restart: "no"
+
+  namenode:
+    image: apache/hadoop:3.3.6
+    container_name: namenode
+    hostname: namenode
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        if [ ! -f /hdfs/name/current/VERSION ]; then
+          hdfs namenode -format -force -nonInteractive
+        fi
+        exec hdfs namenode
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    volumes:
+      - hdfs_nn:/hdfs/name
+      - ./hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    ports:
+      - "9870:9870"
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+    mem_limit: 1g
+
+  datanode1:
+    image: apache/hadoop:3.3.6
+    container_name: datanode1
+    hostname: datanode1
+    entrypoint: ["bash", "-c"]
+    command: ["exec hdfs datanode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 384m
+    volumes:
+      - hdfs_dn1:/hdfs/data
+      - ./hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    ports:
+      - "9864:9864"
+    depends_on:
+      - namenode
+    mem_limit: 768m
+
+  datanode2:
+    image: apache/hadoop:3.3.6
+    container_name: datanode2
+    hostname: datanode2
+    entrypoint: ["bash", "-c"]
+    command: ["exec hdfs datanode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 384m
+    volumes:
+      - hdfs_dn2:/hdfs/data
+      - ./hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    ports:
+      - "9865:9864"
+    depends_on:
+      - namenode
+    mem_limit: 768m
+
+  spark-master:
+    image: apache/spark:3.5.1-python3
+    container_name: spark-master
+    hostname: spark-master
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.master.Master
+      - --host
+      - spark-master
+      - --port
+      - "7077"
+      - --webui-port
+      - "8080"
+    volumes:
+      - ../:/workspace:ro
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    mem_limit: 768m
+
+  spark-worker1:
+    image: apache/spark:3.5.1-python3
+    container_name: spark-worker1
+    hostname: spark-worker1
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+      - --webui-port
+      - "8081"
+      - --cores
+      - "2"
+      - --memory
+      - 1g
+    volumes:
+      - ../:/workspace:ro
+    ports:
+      - "8081:8081"
+    depends_on:
+      - spark-master
+    mem_limit: 1536m
+
+  spark-worker2:
+    image: apache/spark:3.5.1-python3
+    container_name: spark-worker2
+    hostname: spark-worker2
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+      - --webui-port
+      - "8081"
+      - --cores
+      - "2"
+      - --memory
+      - 1g
+    volumes:
+      - ../:/workspace:ro
+    ports:
+      - "8082:8081"
+    depends_on:
+      - spark-master
+    mem_limit: 1536m
+
+volumes:
+  hdfs_nn:
+  hdfs_dn1:
+  hdfs_dn2:
