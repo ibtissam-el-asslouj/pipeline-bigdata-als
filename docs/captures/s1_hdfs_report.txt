@@ -1,0 +1,62 @@
+Configured Capacity: 1004751667200 (935.75 GB)
+Present Capacity: 754049253500 (702.26 GB)
+DFS Remaining: 754049204224 (702.26 GB)
+DFS Used: 49276 (48.12 KB)
+DFS Used%: 0.00%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (2):
+
+Name: 172.20.0.6:9866 (datanode1.bigdata-als_default)
+Hostname: datanode1
+Decommission Status : Normal
+Configured Capacity: 502375833600 (467.87 GB)
+DFS Used: 24638 (24.06 KB)
+Non DFS Used: 99756675010 (92.91 GB)
+DFS Remaining: 377024602112 (351.13 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 75.05%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Sun Oct 25 19:45:08 UTC 2026
+Last Block Report: Sun Oct 25 19:43:17 UTC 2026
+Num of Blocks: 1
+
+
+Name: 172.20.0.7:9866 (datanode2.bigdata-als_default)
+Hostname: datanode2
+Decommission Status : Normal
+Configured Capacity: 502375833600 (467.87 GB)
+DFS Used: 24638 (24.06 KB)
+Non DFS Used: 99756675010 (92.91 GB)
+DFS Remaining: 377024602112 (351.13 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 75.05%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Sun Oct 25 19:45:08 UTC 2026
+Last Block Report: Sun Oct 25 19:43:17 UTC 2026
+Num of Blocks: 1
+
+

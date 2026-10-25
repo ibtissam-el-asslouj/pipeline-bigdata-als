@@ -1,0 +1,13 @@
+                                  Table "public.ratings"
+  Column   |       Type       | Collation | Nullable |               Default               
+-----------+------------------+-----------+----------+-------------------------------------
+ id        | bigint           |           | not null | nextval('ratings_id_seq'::regclass)
+ user_id   | integer          |           | not null | 
+ movie_id  | integer          |           | not null | 
+ rating    | double precision |           | not null | 
+ rating_ts | bigint           |           | not null | 
+Indexes:
+    "ratings_pkey" PRIMARY KEY, btree (id)
+Publications:
+    "ratings_pub"
+
