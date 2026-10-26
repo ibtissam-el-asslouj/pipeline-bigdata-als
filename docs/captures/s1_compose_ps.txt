@@ -1,0 +1,7 @@
+NAME            IMAGE                        COMMAND                  SERVICE         CREATED         STATUS         PORTS
+datanode1       apache/hadoop:3.3.6          "bash -c 'exec hdfs …"   datanode1       2 minutes ago   Up 2 minutes   0.0.0.0:9864->9864/tcp, [::]:9864->9864/tcp
+datanode2       apache/hadoop:3.3.6          "bash -c 'exec hdfs …"   datanode2       2 minutes ago   Up 2 minutes   0.0.0.0:9865->9864/tcp, [::]:9865->9864/tcp
+namenode        apache/hadoop:3.3.6          "bash -c 'if [ ! -f …"   namenode        2 minutes ago   Up 2 minutes   0.0.0.0:9870->9870/tcp, [::]:9870->9870/tcp
+spark-master    apache/spark:3.5.1-python3   "/opt/entrypoint.sh …"   spark-master    2 minutes ago   Up 2 minutes   0.0.0.0:7077->7077/tcp, [::]:7077->7077/tcp, 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+spark-worker1   apache/spark:3.5.1-python3   "/opt/entrypoint.sh …"   spark-worker1   2 minutes ago   Up 2 minutes   0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp
+spark-worker2   apache/spark:3.5.1-python3   "/opt/entrypoint.sh …"   spark-worker2   2 minutes ago   Up 2 minutes   0.0.0.0:8082->8081/tcp, [::]:8082->8081/tcp

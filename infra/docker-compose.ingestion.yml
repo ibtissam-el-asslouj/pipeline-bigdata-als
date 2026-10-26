@@ -1,0 +1,78 @@
+name: bigdata-als-ingestion
+
+# Pile d'ingestion (etudiant 1) : PostgreSQL (source) -> Debezium -> Kafka.
+# Se lance avec : docker compose -f docker-compose.ingestion.yml up -d
+# Peut coexister avec le cluster HDFS/Spark (docker-compose.yml).
+
+services:
+  postgres:
+    image: postgres:16.4
+    container_name: postgres
+    hostname: postgres
+    # wal_level=logical : obligatoire pour la replication logique (Debezium)
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=4"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-movielens}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../ingestion/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
+    ports:
+      # 5433 sur l'hote : 5432 peut deja etre pris par une autre base locale
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-movielens}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: kafka
+    hostname: kafka
+    # Mode KRaft : Kafka sans ZooKeeper (obsolete depuis Kafka 3.x)
+    environment:
+      KAFKA_NODE_ID: 1
+      CLUSTER_ID: "MkU3OEVBNTcwQ0FGRkEwQQ"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:29093"
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "9092:9092"
+    mem_limit: 768m
+
+  connect:
+    image: debezium/connect:2.7.3.Final
+    container_name: connect
+    hostname: connect
+    depends_on:
+      kafka:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: 1
+      CONFIG_STORAGE_TOPIC: connect_configs
+      OFFSET_STORAGE_TOPIC: connect_offsets
+      STATUS_STORAGE_TOPIC: connect_statuses
+      # Topics internes a replications 1 (cluster mono-broker)
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+    ports:
+      - "8083:8083"
+    mem_limit: 768m
+
+volumes:
+  pg_data:

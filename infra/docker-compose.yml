@@ -91,7 +91,8 @@ services:
     ports:
       - "8080:8080"
       - "7077:7077"
-    mem_limit: 768m
+    # 1g de tas par defaut pour le driver spark-submit execute ici + marge JVM
+    mem_limit: 1536m
 
   spark-worker1:
     image: apache/spark:3.5.1-python3
