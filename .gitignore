@@ -1,0 +1,10 @@
+data/
+.env
+__pycache__/
+*.pyc
+.ivy2/
+*.zip
+
+# Fichiers locaux à exclure
+.env
+data/
