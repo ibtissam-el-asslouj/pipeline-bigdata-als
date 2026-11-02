@@ -1,0 +1,81 @@
+### Sun Nov  1 16:20:39 +00 2026 - docker compose ps
+NAMES                                                                                     IMAGE                                  STATUS
+spark-master                                                                              apache/spark:3.5.1-python3             Up About a minute
+k8s_nginx_mon-nginx-689c8f77f-znhrb_default_e977d090-b3a3-499e-8fd6-fb8d911c5a35_7        5ab5b0b01097                           Up 39 minutes
+k8s_dashboard_dashboard-6969d67698-l6x22_default_b3b90bf4-1e7c-4359-865c-3b9344abcd57_3   2152e9d9ab5b                           Up 39 minutes
+k8s_dashboard_dashboard-6969d67698-7cmwn_default_5f8325fa-6b0b-4a62-afcf-5d24b1182824_3   2152e9d9ab5b                           Up 39 minutes
+connect                                                                                   quay.io/debezium/connect:2.7.3.Final   Up 25 minutes
+postgres                                                                                  postgres:16.4                          Up 25 minutes
+kafka                                                                                     confluentinc/cp-kafka:7.6.1            Up 25 minutes
+datanode1                                                                                 apache/hadoop:3.3.6                    Up 25 minutes
+datanode2                                                                                 apache/hadoop:3.3.6                    Up 25 minutes
+namenode                                                                                  apache/hadoop:3.3.6                    Up 25 minutes
+spark-worker2                                                                             apache/spark:3.5.1-python3             Up About a minute
+spark-worker1                                                                             apache/spark:3.5.1-python3             Up About a minute
+buildx_buildkit_mybuilder0                                                                moby/buildkit:buildx-stable-1          Up 39 minutes
+
+### HDFS : datanodes vivants
+Configured Capacity: 2162202353664 (1.97 TB)
+Live datanodes (2):
+Name: 172.23.0.5:9866 (datanode1.bigdata-net)
+Configured Capacity: 1081101176832 (1006.85 GB)
+Name: 172.23.0.6:9866 (datanode2.bigdata-net)
+Configured Capacity: 1081101176832 (1006.85 GB)
+
+### HDFS : réplication (fsck)
+Connecting to namenode via http://namenode:9870/fsck?ugi=hadoop&files=1&blocks=1&locations=1&path=%2Fdata%2Fref%2Ftest.txt
+FSCK started by hadoop (auth:SIMPLE) from /172.23.0.4 for path /data/ref/test.txt at Sun Nov 01 16:20:47 UTC 2026
+
+/data/ref/test.txt 22 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-1528608391-172.23.0.2-1793544080724:blk_1073741834_1010 len=22 Live_repl=2  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-b4dd48b0-1b5f-499a-a4ca-55662ccf9bc3,DISK], DatanodeInfoWithStorage[172.23.0.6:9866,DS-914fea91-884e-4f99-8b98-8d5f0fb08618,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	22 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 22 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sun Nov 01 16:20:47 UTC 2026 in 2 milliseconds
+
+
+The filesystem under path '/data/ref/test.txt' is HEALTHY
+
+### Spark : job soumis au cluster
+Nombre de lignes lues dans HDFS : 1
+
+### Debezium : statut
+{"name":"ratings-connector","connector":{"state":"RUNNING","worker_id":"172.23.0.9:8083"},"tasks":[{"id":0,"state":"RUNNING","worker_id":"172.23.0.9:8083"}],"type":"source"}
+
+### Note de test (user_id=0) -> PostgreSQL -> Kafka
+INSERT 0 1
+{"schema":{"type":"struct","fields":[{"type":"struct","fields":[{"type":"int32","optional":false,"default":0,"field":"id"},{"type":"int32","optional":false,"field":"user_id"},{"type":"int32","optional":false,"field":"movie_id"},{"type":"double","optional":false,"field":"rating"},{"type":"int64","optional":false,"field":"rating_ts"}],"optional":true,"name":"movielens.public.ratings.Value","field":"before"},{"type":"struct","fields":[{"type":"int32","optional":false,"default":0,"field":"id"},{"type":"int32","optional":false,"field":"user_id"},{"type":"int32","optional":false,"field":"movie_id"},{"type":"double","optional":false,"field":"rating"},{"type":"int64","optional":false,"field":"rating_ts"}],"optional":true,"name":"movielens.public.ratings.Value","field":"after"},{"type":"struct","fields":[{"type":"string","optional":false,"field":"version"},{"type":"string","optional":false,"field":"connector"},{"type":"string","optional":false,"field":"name"},{"type":"int64","optional":false,"field":"ts_ms"},{"type":"string","optional":true,"name":"io.debezium.data.Enum","version":1,"parameters":{"allowed":"true,last,false,incremental"},"default":"false","field":"snapshot"},{"type":"string","optional":false,"field":"db"},{"type":"string","optional":true,"field":"sequence"},{"type":"int64","optional":true,"field":"ts_us"},{"type":"int64","optional":true,"field":"ts_ns"},{"type":"string","optional":false,"field":"schema"},{"type":"string","optional":false,"field":"table"},{"type":"int64","optional":true,"field":"txId"},{"type":"int64","optional":true,"field":"lsn"},{"type":"int64","optional":true,"field":"xmin"}],"optional":false,"name":"io.debezium.connector.postgresql.Source","field":"source"},{"type":"struct","fields":[{"type":"string","optional":false,"field":"id"},{"type":"int64","optional":false,"field":"total_order"},{"type":"int64","optional":false,"field":"data_collection_order"}],"optional":true,"name":"event.block","version":1,"field":"transaction"},{"type":"string","optional":false,"field":"op"},{"type":"int64","optional":true,"field":"ts_ms"},{"type":"int64","optional":true,"field":"ts_us"},{"type":"int64","optional":true,"field":"ts_ns"}],"optional":false,"name":"movielens.public.ratings.Envelope","version":2},"payload":{"before":null,"after":{"id":1,"user_id":0,"movie_id":0,"rating":5.0,"rating_ts":1735862400},"source":{"version":"2.7.3.Final","connector":"postgresql","name":"movielens","ts_ms":1793548798405,"snapshot":"false","db":"movielens","sequence":"[null,\"26615800\"]","ts_us":1793548798405457,"ts_ns":1793548798405457000,"schema":"public","table":"ratings","txId":747,"lsn":26615800,"xmin":null},"transaction":null,"op":"c","ts_ms":1793548798549,"ts_us":1793548798549963,"ts_ns":1793548798549963483}}
+Processed a total of 1 messages

@@ -1,0 +1,105 @@
+# Cluster de stockage (HDFS) et de calcul (Spark). Versions figées (jamais latest).
+# Lancer : scripts/up.sh   (crée le réseau partagé bigdata-net puis démarre les 2 piles)
+name: bigdata-als
+
+networks:
+  default:
+    name: bigdata-net
+    external: true
+
+volumes:
+  hdfs_nn:
+  hdfs_dn1:
+  hdfs_dn2:
+
+services:
+  # Corrige les permissions des volumes avant le NameNode (puis s'arrête : "Exited" est normal)
+  hdfs-init:
+    image: busybox:1.36.1
+    container_name: hdfs-init
+    command: ["sh", "-c", "chown -R 1000:1000 /hdfs"]
+    volumes:
+      - hdfs_nn:/hdfs/name
+      - hdfs_dn1:/hdfs/dn1
+      - hdfs_dn2:/hdfs/dn2
+
+  namenode:
+    image: apache/hadoop:3.3.6
+    container_name: namenode
+    hostname: namenode
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+    # Formatage uniquement au 1er démarrage (jamais d'effacement par erreur)
+    command: ["bash", "-c", "if [ ! -f /hdfs/name/current/VERSION ]; then hdfs namenode -format -force; fi; exec hdfs namenode"]
+    ports: ["9870:9870"]
+    volumes:
+      - hdfs_nn:/hdfs/name
+      - ./hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+
+  datanode1:
+    image: apache/hadoop:3.3.6
+    container_name: datanode1
+    hostname: datanode1
+    depends_on: [namenode]
+    command: ["bash", "-c", "exec hdfs datanode"]
+    ports: ["9864:9864"]
+    volumes:
+      - hdfs_dn1:/hdfs/data
+      - ./hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+
+  datanode2:
+    image: apache/hadoop:3.3.6
+    container_name: datanode2
+    hostname: datanode2
+    depends_on: [namenode]
+    command: ["bash", "-c", "exec hdfs datanode"]
+    ports: ["9865:9864"]
+    volumes:
+      - hdfs_dn2:/hdfs/data
+      - ./hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+
+  spark-master:
+    image: apache/spark:3.5.1-python3
+    container_name: spark-master
+    restart: on-failure
+    hostname: spark-master
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    environment:
+      SPARK_MASTER_HOST: spark-master
+      SPARK_LOCAL_HOSTNAME: spark-master
+    ports: ["7077:7077", "8080:8080"]
+    mem_limit: 1536m   # 768m provoquait un OOMKilled (driver à 1 Go par défaut)
+    volumes:
+      - ..:/workspace
+
+  spark-worker1:
+    image: apache/spark:3.5.1-python3
+    container_name: spark-worker1
+    hostname: spark-worker1
+    depends_on: [spark-master]
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    environment:
+      SPARK_WORKER_CORES: "2"
+      SPARK_WORKER_MEMORY: 1g
+    ports: ["8081:8081"]
+    mem_limit: 1536m
+    volumes:
+      - ..:/workspace
+
+  spark-worker2:
+    image: apache/spark:3.5.1-python3
+    container_name: spark-worker2
+    hostname: spark-worker2
+    depends_on: [spark-master]
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    environment:
+      SPARK_WORKER_CORES: "2"
+      SPARK_WORKER_MEMORY: 1g
+    ports: ["8082:8081"]
+    mem_limit: 1536m
+    volumes:
+      - ..:/workspace
