@@ -1,0 +1,6 @@
+# Windows : si PostgreSQL est deja installe sur l'hote (port 5432),
+# deplacer le port expose en local sur 5433 (intra-reseau Docker : 5432 inchangé).
+# Usage : docker compose -f docker-compose.ingestion.yml -f docker-compose.windows.yml up -d postgres
+services:
+  postgres:
+    ports: !override ["5433:5432"]

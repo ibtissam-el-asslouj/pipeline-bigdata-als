@@ -1,0 +1,27 @@
+﻿
+=== M├⌐triques (hdfs:///data/indicators/als_metriques) ===
+|rank|regParam|maxIter|rmse_baseline|mae_baseline|rmse_test|mae_test|version        |
+|8   |0.2     |10     |1.131        |0.91        |1.032    |0.824   |20261107_191221|
+=== Grille RMSE (hdfs:///data/indicators/als_grille_rmse) ===
+|rank|regParam|rmse_train|rmse_test|mae_train|mae_test|
+|8   |0.05    |0.386     |1.269    |0.262    |0.972   |
+|8   |0.2     |0.582     |1.032    |0.448    |0.824   |
+|16  |0.05    |0.264     |1.287    |0.176    |1.017   |
+|16  |0.2     |0.56      |1.033    |0.433    |0.83    |
+=== Exemples de recommandations (5 premi├¿res lignes) ===
+|movie_id|user_id|score_pred|title                                    |genres                  |
+|5421    |2      |4.87      |Dangerous Lives of Altar Boys, The (2002)|Drama                   |
+|7075    |2      |4.82      |Court Jester, The (1956)                 |Adventure|Comedy|Musical|
+|6311    |2      |4.82      |Other Side of Heaven, The (2001)         |Adventure|Drama         |
+|3360    |2      |4.81      |Hoosiers (a.k.a. Best Shot) (1986)       |Drama|Romance           |
+|2398    |2      |4.77      |Miracle on 34th Street (1947)            |Comedy|Drama            |
+=== Mod├¿le : facteurs utilisateur conserv├⌐s dans /models/als ===
+|id |features                                                                                               |
+|1  |[-0.4913644, 0.017855609, -0.11129557, -0.26161727, -1.2185533, -0.395725, -0.7855426, -1.057379]      |
+|11 |[-0.3639736, 0.34416053, 0.32283288, 0.28992918, -0.88193, -1.2074903, -0.44766217, -0.27186593]       |
+|21 |[-0.5186902, 0.0998031, 0.16221178, -0.68076944, -1.3907781, -0.58947647, -0.4305138, -1.0088983]      |
+|31 |[-0.26119846, 0.082024455, -0.04651862, -0.27932635, -1.0291944, -0.67524344, -0.1862385, -0.099550664]|
+|41 |[-0.6213208, -0.17077519, 0.4205852, -0.5115979, -1.2674578, -0.70384336, -0.65494764, -0.3768286]     |
+
+
+
