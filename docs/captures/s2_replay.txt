@@ -1,0 +1,5 @@
+== Rejeu de 100 notes supplementaires (depuis la ligne 10100 de ratings.csv) ==
+Termine : 100 notes inserees dans PostgreSQL (0 s).
+
+== Offset Kafka avant/apres ==
+movielens.public.ratings:0:10201

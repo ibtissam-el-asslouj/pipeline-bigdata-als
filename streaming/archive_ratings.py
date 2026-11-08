@@ -1,51 +1,68 @@
-"""Archive les notes Kafka dans HDFS (Parquet) avec checkpoint.
+# Archive les notes de Kafka dans HDFS en Parquet (Spark Structured Streaming).
+#   scripts/spark_submit.sh batch/ml/...             <- soumission classique
+#   WITH_KAFKA=1 scripts/spark_submit.sh streaming/archive_ratings.py
+#
+# - Lit le topic movielens.public.ratings (enveloppe Debezium, cf. docs/format_messages.md)
+# - Garde les operations "c" (insertion) et "r" (snapshot)
+# - Enleve les doublons de chaque micro-lot (meme couple utilisateur-film)
+# - Ecrit en Parquet dans /data/raw/ratings, range par date d'ingestion
+# - Checkpoint dans /checkpoints/ratings_raw : si le job s'arrete, il reprend
+#   la ou il en etait (aucune note perdue ni comptee deux fois)
+#
+# Le job s'arrete tout seul quand il a tout traite (trigger availableNow) :
+# on le relance apres chaque rejeu, il ne traite que les nouveaux messages.
+import argparse
+from pyspark.sql import SparkSession, functions as F, types as T
 
-Squelette : a adapter au format reel des messages (voir docs/format_messages.md).
-"""
+HDFS = "hdfs://namenode:9000"
+TOPIC = "movielens.public.ratings"
 
-import os
-
-from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, from_json, to_timestamp
-from pyspark.sql.types import DoubleType, IntegerType, LongType, StringType, StructField, StructType
-
-BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
-TOPIC = os.getenv("KAFKA_TOPIC_RATINGS", "TODO")
-NAMENODE = os.getenv("HDFS_NAMENODE_URL", "hdfs://namenode:9000")
-OUT = NAMENODE + os.getenv("HDFS_RAW_RATINGS_PATH", "/data/raw/ratings")
-CHK = NAMENODE + os.getenv("HDFS_CHECKPOINT_PATH", "/checkpoints") + "/ratings"
-
-# TODO : adapter les noms de colonnes a votre table et au format Debezium retenu
-rating_schema = StructType([
-    StructField("user_id", IntegerType()),
-    StructField("movie_id", IntegerType()),
-    StructField("rating", DoubleType()),
-    StructField("rating_ts", LongType()),
+# enveloppe Debezium : seuls payload.after et payload.op nous interessent
+envelope = T.StructType([
+    T.StructField("payload", T.StructType([
+        T.StructField("after", T.StructType([
+            T.StructField("user_id", T.IntegerType()),
+            T.StructField("movie_id", T.IntegerType()),
+            T.StructField("rating", T.DoubleType()),
+            T.StructField("rating_ts", T.LongType()),
+        ])),
+        T.StructField("op", T.StringType()),
+    ])),
 ])
-envelope = StructType([
-    StructField("after", rating_schema),
-    StructField("op", StringType()),
-])
 
+ap = argparse.ArgumentParser()
+ap.add_argument("--kafka", default="kafka:9092")
+a = ap.parse_args()
 
-def main():
-    spark = SparkSession.builder.appName("archive_ratings").getOrCreate()
-    raw = (spark.readStream.format("kafka")
-           .option("kafka.bootstrap.servers", BOOTSTRAP)
-           .option("subscribe", TOPIC)
-           .option("startingOffsets", "earliest")
-           .load())
-    ratings = (raw.select(from_json(col("value").cast("string"), envelope).alias("m"))
-               .select("m.after.*")
-               .where(col("user_id").isNotNull())
-               .withColumn("rated_at", to_timestamp(col("rating_ts"))))
-    query = (ratings.writeStream.format("parquet")
-             .option("path", OUT)
-             .option("checkpointLocation", CHK)
-             .trigger(processingTime="30 seconds")
-             .start())
-    query.awaitTermination()
+spark = (SparkSession.builder.appName("archive_ratings").getOrCreate())
+spark.sparkContext.setLogLevel("WARN")
 
+raw = (spark.readStream.format("kafka")
+       .option("kafka.bootstrap.servers", a.kafka)
+       .option("subscribe", TOPIC)
+       .option("startingOffsets", "earliest")
+       .load())
 
-if __name__ == "__main__":
-    main()
+events = (raw.select(F.from_json(F.col("value").cast("string"), envelope).alias("m"))
+          .select("m.payload.after", "m.payload.op")
+          .where(F.col("op").isin("c", "r"))
+          .select("after.*")
+          .dropDuplicates(["user_id", "movie_id"])
+          .withColumn("ingest_date", F.date_format(F.current_timestamp(), "yyyy-MM-dd")))
+
+query = (events.writeStream.format("parquet")
+         .option("path", f"{HDFS}/data/raw/ratings")
+         .option("checkpointLocation", f"{HDFS}/checkpoints/ratings_raw")
+         .partitionBy("ingest_date")
+         .outputMode("append")
+         .trigger(availableNow=True)
+         .start())
+
+query.awaitTermination()
+
+# resume pour la capture / le rapport
+arch = spark.read.parquet(f"{HDFS}/data/raw/ratings")
+print(f"Notes archivees au total : {arch.count()}")
+print(f"Utilisateurs distincts : {arch.select('user_id').distinct().count()}")
+print(f"Films distincts : {arch.select('movie_id').distinct().count()}")
+spark.stop()
