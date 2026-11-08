@@ -6,6 +6,7 @@ Projet Big Data — Pr. El Ghali Btihal. Ce dépôt couvre les **semaines 1 et 2
 |---|---|---|
 | 1 | Cluster opérationnel et événements publiés dans Kafka | `infra/`, `ingestion/`, `scripts/check_week1.sh` |
 | 2 | Kafka → Spark Streaming → HDFS (Parquet) → analyse batch | `streaming/`, `batch/` |
+| 3 | Modèles entraînés, évalués (RMSE/MAE), versionnés, prêts pour l'inférence | `batch/ml/`, `docs/resultats_ml.md`, `docs/GUIDE_SEMAINE3.md` |
 
 ```
 replay.py -> PostgreSQL -> Debezium -> Kafka -> Spark Structured Streaming -> HDFS (Parquet) -> Spark SQL (indicateurs)
@@ -14,6 +15,28 @@ replay.py -> PostgreSQL -> Debezium -> Kafka -> Spark Structured Streaming -> HD
 ## Prérequis
 Docker + Docker Compose v2, Python 3 (`pip install psycopg2-binary`), ~8 Go de RAM alloués à Docker.
 Sous Windows : lancer toutes les commandes **dans WSL2** (Docker Desktop avec intégration WSL activée).
+
+## Semaine 3 — ML : préparer, entraîner, comparer, sauvegarder
+
+Kit commun : `batch/ml/` (contrat `ml_common.py` : `/data/ml/train|test`, prédictions dans
+`/data/ml/pred/<nom>`, métriques RMSE + MAE, seed 42, découpage temporel déterministe).
+Voir `docs/GUIDE_SEMAINE3.md` pour le détail par étudiant.
+
+```bash
+scripts/spark_submit.sh batch/ml/prepare_data.py --sample-pct 10   # d'abord (déterministe)
+scripts/spark_submit.sh batch/ml/baseline.py                       # références
+scripts/spark_submit.sh batch/ml/train_als.py --version v1         # ALS (collègue 1)
+scripts/spark_submit.sh batch/ml/tune_als.py --small               # tuning ALS
+scripts/spark_submit.sh batch/ml/train_regression.py --model linear # régression (collègue 2)
+scripts/spark_submit.sh batch/ml/compare_models.py                 # tableau -> docs/resultats_ml.md
+scripts/spark_submit.sh batch/ml/check_model_load.py --als-version tuned
+```
+
+Résultats de la première itération : `docs/resultats_ml.md`
+(tableau + interprétation : régression linéaire devant les baselines,
+ALS pénalisé par le cold start — 87.7 % de lignes froides sur le test à
+10 % d'échantillon — mais -16 % RMSE sur les paires connues, cf.
+`batch/ml/cold_analysis.py`).
 
 ## Lancement pas à pas
 
