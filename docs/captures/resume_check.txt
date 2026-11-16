@@ -1,0 +1,9 @@
+### Test de reprise Sun Nov 15 21:49:55 +00 2026
+1) Arrêt du job de prédiction
+   lignes en base avant : 800
+2) Rejeu de 200 notes pendant que le job est arrêté
+   (le job est arrêté : lignes en base = 800)
+3) Relance du job (même checkpoint)
+4) Résultat : lignes en base après = 1000 (attendu : 800 + 200 = 1000)
+   doublons : 0
+   => REPRISE OK : aucune note perdue, aucun doublon

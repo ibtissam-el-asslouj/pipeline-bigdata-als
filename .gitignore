@@ -1,27 +1,10 @@
-# Donnees (licence MovieLens : ne pas publier)
-data/*
-!data/.gitkeep
-
-# Secrets et configuration locale
+data/
 .env
-
-# Python
 __pycache__/
 *.pyc
-.venv/
-venv/
-.ipynb_checkpoints/
+.ivy2/
+*.zip
 
-# Spark / Hadoop / resultats volumineux
-*.parquet
-spark-warehouse/
-metastore_db/
-derby.log
-checkpoints/
-models/*
-!models/.gitkeep
-
-# Systeme / editeurs
-.DS_Store
-.idea/
-.vscode/
+# Fichiers locaux à exclure
+.env
+data/
