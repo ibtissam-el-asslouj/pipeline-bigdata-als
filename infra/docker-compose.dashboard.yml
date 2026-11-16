@@ -1,0 +1,19 @@
+# Tableau de bord Streamlit (réseau partagé bigdata-net). Lancer : docker compose -f infra/docker-compose.dashboard.yml up -d --build
+name: bigdata-als-dashboard
+
+networks:
+  default:
+    name: bigdata-net
+    external: true
+
+services:
+  dashboard:
+    build: ../dashboard
+    container_name: dashboard
+    ports: ["8501:8501"]
+    environment:
+      PGHOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      SERVING_DB: serving
+    restart: on-failure
