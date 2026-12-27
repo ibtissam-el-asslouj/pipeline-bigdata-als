@@ -1,0 +1,5 @@
+===== MESURE DU DELAI OBSERVE (scripts/measure_latency.sh) =====
+predictions | delai_moyen_s | mediane_s | p95_s | max_s  
+-------------+---------------+-----------+-------+--------
+        5500 |         42.21 |     10.65 | 82.71 | 111.25
+(1 row)

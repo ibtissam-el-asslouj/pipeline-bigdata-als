@@ -1,0 +1,95 @@
+===== CHECKPOINTS HDFS (docker exec namenode hdfs dfs -ls -R /checkpoints) =====
+drwxr-xr-x   - root supergroup          0 2026-12-06 10:27 /checkpoints/predictions
+drwxr-xr-x   - root supergroup          0 2026-12-24 13:32 /checkpoints/predictions/commits
+-rw-r--r--   2 root supergroup         29 2026-12-06 10:27 /checkpoints/predictions/commits/0
+-rw-r--r--   2 root supergroup         29 2026-12-06 10:29 /checkpoints/predictions/commits/1
+-rw-r--r--   2 root supergroup         29 2026-12-06 10:30 /checkpoints/predictions/commits/2
+-rw-r--r--   2 root supergroup         29 2026-12-06 10:34 /checkpoints/predictions/commits/3
+-rw-r--r--   2 root supergroup         29 2026-12-24 13:32 /checkpoints/predictions/commits/4
+-rw-r--r--   2 root supergroup         45 2026-12-06 10:27 /checkpoints/predictions/metadata
+drwxr-xr-x   - root supergroup          0 2026-12-24 13:32 /checkpoints/predictions/offsets
+-rw-r--r--   2 root supergroup        679 2026-12-06 10:27 /checkpoints/predictions/offsets/0
+-rw-r--r--   2 root supergroup        679 2026-12-06 10:28 /checkpoints/predictions/offsets/1
+-rw-r--r--   2 root supergroup        679 2026-12-06 10:29 /checkpoints/predictions/offsets/2
+-rw-r--r--   2 root supergroup        679 2026-12-06 10:33 /checkpoints/predictions/offsets/3
+-rw-r--r--   2 root supergroup        679 2026-12-24 13:32 /checkpoints/predictions/offsets/4
+drwxr-xr-x   - root supergroup          0 2026-12-06 10:27 /checkpoints/predictions/sources
+drwxr-xr-x   - root supergroup          0 2026-12-06 10:27 /checkpoints/predictions/sources/0
+-rw-r--r--   2 root supergroup         44 2026-12-06 10:27 /checkpoints/predictions/sources/0/0
+drwxr-xr-x   - root supergroup          0 2026-12-05 22:12 /checkpoints/ratings_raw
+drwxr-xr-x   - root supergroup          0 2026-12-06 10:32 /checkpoints/ratings_raw/commits
+-rw-r--r--   2 root supergroup         29 2026-12-05 22:13 /checkpoints/ratings_raw/commits/0
+-rw-r--r--   2 root supergroup         29 2026-12-06 09:26 /checkpoints/ratings_raw/commits/1
+-rw-r--r--   2 root supergroup         29 2026-12-06 09:26 /checkpoints/ratings_raw/commits/2
+-rw-r--r--   2 root supergroup         29 2026-12-06 10:29 /checkpoints/ratings_raw/commits/3
+-rw-r--r--   2 root supergroup         29 2026-12-06 10:32 /checkpoints/ratings_raw/commits/4
+-rw-r--r--   2 root supergroup         45 2026-12-05 22:12 /checkpoints/ratings_raw/metadata
+drwxr-xr-x   - root supergroup          0 2026-12-06 10:32 /checkpoints/ratings_raw/offsets
+-rw-r--r--   2 root supergroup        675 2026-12-05 22:12 /checkpoints/ratings_raw/offsets/0
+-rw-r--r--   2 root supergroup        678 2026-12-06 01:15 /checkpoints/ratings_raw/offsets/1
+-rw-r--r--   2 root supergroup        679 2026-12-06 09:26 /checkpoints/ratings_raw/offsets/2
+-rw-r--r--   2 root supergroup        679 2026-12-06 10:29 /checkpoints/ratings_raw/offsets/3
+-rw-r--r--   2 root supergroup        679 2026-12-06 10:32 /checkpoints/ratings_raw/offsets/4
+drwxr-xr-x   - root supergroup          0 2026-12-05 22:12 /checkpoints/ratings_raw/sources
+drwxr-xr-x   - root supergroup          0 2026-12-05 22:12 /checkpoints/ratings_raw/sources/0
+-rw-r--r--   2 root supergroup         40 2026-12-05 22:12 /checkpoints/ratings_raw/sources/0/0
+
+===== SPARK MASTER : APPLICATIONS ACTIVES (http://localhost:8080/json/) =====
+{
+  "url" : "spark://spark-master:7077",
+  "workers" : [ {
+    "id" : "worker-20261217051115-172.19.0.4-39073",
+    "host" : "172.19.0.4",
+    "port" : 39073,
+    "webuiaddress" : "http://172.19.0.4:8081",
+    "cores" : 2,
+    "coresused" : 0,
+    "coresfree" : 2,
+    "memory" : 1024,
+    "memoryused" : 0,
+    "memoryfree" : 1024,
+    "resources" : { },
+    "resourcesused" : { },
+    "resourcesfree" : { },
+    "state" : "ALIVE",
+    "lastheartbeat" : 1798119147658
+  }, {
+    "id" : "worker-20261217051116-172.19.0.5-38119",
+    "host" : "172.19.0.5",
+    "port" : 38119,
+    "webuiaddress" : "http://172.19.0.5:8081",
+    "cores" : 2,
+    "coresused" : 1,
+    "coresfree" : 1,
+    "memory" : 1024,
+    "memoryused" : 700,
+    "memoryfree" : 324,
+    "resources" : { },
+    "resourcesused" : { },
+    "resourcesfree" : { },
+    "state" : "ALIVE",
+    "lastheartbeat" : 1798119146846
+  } ],
+  "aliveworkers" : 2,
+  "cores" : 4,
+  "coresused" : 1,
+  "memory" : 2048,
+  "memoryused" : 700,
+  "resources" : [ { }, { } ],
+  "resourcesused" : [ { }, { } ],
+  "activeapps" : [ {
+    "id" : "app-20261224133027-0003",
+    "starttime" : 1798119027467,
+    "name" : "predict_stream",
+    "cores" : 1,
+    "user" : "root",
+    "memoryperexecutor" : 700,
+    "memoryperslave" : 700,
+    "resourcesperexecutor" : [ ],
+    "resourcesperslave" : [ ],
+    "submitdate" : "Thu Dec 24 13:30:27 UTC 2026",
+    "state" : "RUNNING",
+    "duration" : 127397
+  } ],
+  "completedapps" : [ {
+    "id" : "app-2026121705335

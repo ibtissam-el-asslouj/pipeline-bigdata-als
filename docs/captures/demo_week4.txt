@@ -1,0 +1,16 @@
+===== DEMO SEMAINE 4 : producteur -> Kafka -> prediction -> PostgreSQL -> tableau de bord (24/12/2026 14:31) =====
+[1] Avant      : Kafka 33061 messages | 5200 predictions en base
+[2] Producteur : 300 notes inserees dans PostgreSQL (Debezium -> Kafka)
+[3] Apres      : Kafka 33361 messages | 5500 predictions en base (+300)
+[4] Delai observe (predicted_at - kafka_ts) :
+    moyen 42.2 s|max 111.2 s
+[5] Dernieres predictions (note reelle vs predite) :
+user_id | movie_id | reelle | predite | model_version 
+---------+----------+--------+---------+---------------
+     187 |    96510 |    3.5 |    1.81 | linear-v1
+     187 |    96815 |      5 |    3.70 | linear-v1
+     187 |    96283 |      3 |    3.28 | linear-v1
+     187 |    96467 |      5 |    3.46 | linear-v1
+     187 |    97423 |      4 |    3.43 | linear-v1
+(5 rows)
+Tableau de bord : http://localhost:8502 (port 8501 occupe sur le poste)

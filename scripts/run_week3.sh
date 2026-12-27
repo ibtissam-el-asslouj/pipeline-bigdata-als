@@ -10,4 +10,5 @@ $S batch/ml/tune_als.py ${SMALL:+--small}
 $S batch/ml/train_regression.py --model linear
 $S batch/ml/train_regression.py --model gbt --fit-frac "${GBT_FRAC:-0.3}"
 $S batch/ml/compare_models.py
+$S batch/ml/compute_r2.py
 $S batch/ml/check_model_load.py --als-version tuned

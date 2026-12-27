@@ -1,14 +1,17 @@
 # Pipeline Big Data de bout en bout — recommandation de films (ALS, MovieLens 25M)
 
-Projet Big Data — Pr. El Ghali Btihal. Ce dépôt couvre les **semaines 1 et 2** :
+Projet Big Data — Pr. El Ghali Btihal. Ce dépôt couvre les **semaines 1 à 4** :
 
 | Semaine | Jalon | Où |
 |---|---|---|
 | 1 | Cluster opérationnel et événements publiés dans Kafka | `infra/`, `ingestion/`, `scripts/check_week1.sh` |
 | 2 | Kafka → Spark Streaming → HDFS (Parquet) → analyse batch | `streaming/`, `batch/` |
+| 3 | Préparation, split temporel, baselines, ALS + tuning, régression linéaire, GBT, RMSE/MAE/R² | `batch/ml/`, `docs/GUIDE_SEMAINE3.md`, `docs/resultats_ml.md` |
+| 4 | Inférence streaming, base de restitution, dashboard, délai et reprise | `streaming/predict_stream.py`, `restitution/`, `dashboard/`, `docs/GUIDE_SEMAINE4.md` |
 
 ```
-replay.py -> PostgreSQL -> Debezium -> Kafka -> Spark Structured Streaming -> HDFS (Parquet) -> Spark SQL (indicateurs)
+replay.py -> PostgreSQL -> Debezium -> Kafka ─┬─> Spark Structured Streaming -> HDFS (Parquet) -> Spark SQL (indicateurs)   [voie froide]
+                                              └─> Spark Structured Streaming (modèle chargé) -> PostgreSQL "serving" -> Dashboard [voie chaude]
 ```
 
 ## Prérequis
@@ -44,6 +47,32 @@ scripts/spark_submit.sh batch/indicators.py --min-ratings 5
 - `--once` sur `run_streaming.sh` : traite l'existant puis s'arrête (utile pour une démo).
 - **Reprise** : arrêter le streaming (Ctrl+C), rejouer des notes, relancer `run_streaming.sh` : il repart des offsets du checkpoint, sans doublon ni perte.
 - Rejeu interrompu : relancer avec `--skip <n>` (le script affiche la valeur à la fin).
+
+### Semaine 3 (ML, échantillon 10 % vérifié)
+```bash
+scripts/spark_submit.sh batch/ml/prepare_data.py --sample-pct 10   # split temporel (03/07/2016)
+scripts/spark_submit.sh batch/ml/baseline.py
+scripts/spark_submit.sh batch/ml/train_als.py --rank 10 --reg 0.1 --iters 10 --version v1
+scripts/spark_submit.sh batch/ml/tune_als.py --small
+scripts/spark_submit.sh batch/ml/train_regression.py --model linear
+EXEC_MEM=900m scripts/spark_submit.sh batch/ml/train_regression.py --model gbt --fit-frac 0.1
+scripts/spark_submit.sh batch/ml/compare_models.py                  # -> docs/resultats_ml.md
+scripts/spark_submit.sh batch/ml/compute_r2.py                      # -> R² sur le même test
+scripts/spark_submit.sh batch/ml/check_model_load.py --als-version tuned
+```
+Même train/test pour tous : RMSE, MAE et **R²** (`1 - SSE/SST`) dans `docs/resultats_ml.md`. Meilleur modèle sur l'échantillon : régression linéaire (RMSE 1.0262, MAE 0.8015, R² 0.0888).
+
+### Semaine 4 (inférence, restitution, délai, reprise)
+```bash
+scripts/init_serving.sh                                            # base serving + trigger anti-doublon
+scripts/run_export_indicators.sh                                   # 253 indicateurs dans PostgreSQL
+docker compose -f infra/docker-compose.dashboard.yml up -d --build  # http://localhost:8501
+scripts/run_predict.sh --model linear --version v1                  # modèle chargé au démarrage
+scripts/measure_latency.sh                                          # délai observé
+scripts/check_resume.sh 200 --model linear --version v1            # -> docs/captures/resume_check.txt
+```
+Reprise vérifiée : 5 000 prédictions → arrêt → +200 notes → relance même checkpoint → 5 200, **0 doublon**.
+Sur le poste de démo, le port 8501 étant occupé, le dashboard a été exposé sur `http://localhost:8502`.
 
 ## Choix techniques
 - Versions figées : `apache/hadoop:3.3.6`, `apache/spark:3.5.1-python3`, `postgres:16.4`, `cp-kafka:7.6.1` (KRaft), `debezium/connect:2.7.3.Final`.
